@@ -190,7 +190,7 @@
 <script>
 // URL kode.gs lama: HANYA dipakai untuk mengambil daftar siswa (getRekap)
 const scriptURL = 'https://script.google.com/macros/s/AKfycbwzJeGPQLKAYIOMUWht45sHz3Vv-JBOJ9jfeFZ434ANaT8sPSe2JQI441YoZBrdqV9a/exec';
-// URL script susulan (kode_susulan.gs). Isi di sini, atau lewat menu Pengaturan.
+// URL script susulan (kode_susulan.gs)
 const SUSULAN_URL_BAWAAN = 'https://script.google.com/macros/s/AKfycbzF3aICU3uXy0Mtty0K2KmIaxy2BBmkTSh4M1DRxdF28OfuoSIinS04hiLRxKZqZ-BG/exec';
 
 const DAFTAR_KELAS = ['KELAS 07', 'KELAS 08', 'KELAS 09', 'KELAS 10', 'KELAS 11', 'KELAS 12'];
@@ -408,7 +408,7 @@ function perbaruiInfoKirim() {
 function kirimPresensiSusulan(item) {
   const gagalLangsung = (pesan) => { updateStatusUI(pesan, '#e74c3c'); return Promise.resolve(false); };
   if (!daftarTanggalSusulan().includes(item.tanggal)) return gagalLangsung('✖ TANGGAL SUDAH TIDAK BERLAKU');
-  if (!urlSusulan()) return gagalLangsung('✖ URL SCRIPT SUSULAN BELUM DIISI\nBUKA MENU PENGATURAN');
+  if (!urlSusulan()) return gagalLangsung('✖ URL SCRIPT SUSULAN BELUM DIISI');
   if (!navigator.onLine) return gagalLangsung('✖ TIDAK ADA INTERNET\nDATA TIDAK DIKIRIM');
 
   const id = `${item.tanggal}|${item.nama}`;
@@ -471,16 +471,13 @@ function onBodyClick() {
   }
 }
 function applySettings() {
-  document.getElementById('sound-choice').value = ambilConfig().sound;
-  document.getElementById('url-susulan').value = urlSusulan();
+  const soundEl = document.getElementById('sound-choice');
+  if (soundEl) soundEl.value = ambilConfig().sound;
 }
 function saveSettings() {
-  const url = document.getElementById('url-susulan').value.trim();
-  if (url && (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url) || url === scriptURL)) {
-    updateStatusUI('✖ URL TIDAK VALID\nGUNAKAN URL SCRIPT SUSULAN YANG BARU', '#e74c3c');
-    return;
-  }
-  localStorage.setItem('absensiConfig', JSON.stringify({ sound: document.getElementById('sound-choice').value, urlSusulan: url }));
+  const soundEl = document.getElementById('sound-choice');
+  const sound = soundEl ? soundEl.value : ambilConfig().sound;
+  localStorage.setItem('absensiConfig', JSON.stringify({ sound }));
   bunyikan();
   tutupMod('mPengaturan');
 }
@@ -513,3 +510,4 @@ document.addEventListener('deviceready', () => {
 </script>
 </body>
 </html>
+```[cite: 1]
