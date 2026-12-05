@@ -7,7 +7,6 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>PRESENSI DIGITAL SMP & SMK AZ-ZAHRO</title>
-    <link rel="manifest" href="manifest.json">
 
     <!-- Integrasi Tailwind CSS -->
     <script src="libs/tailwind.js" onerror="this.onerror=null;document.write('<script src=&quot;https://cdn.tailwindcss.com&quot;><\/script>');"></script>
@@ -59,23 +58,6 @@
 
     <!-- ABOUT OVERLAY -->
     <div id="about-overlay" class="hidden fixed inset-0 bg-black/70 z-[550]" onclick="closeAbout()"></div>
-
-    <!-- MODAL ANTREAN OFFLINE -->
-    <div id="modal-antrean" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[600] justify-center items-center p-4">
-      <div class="bg-white rounded-2xl p-5 w-full max-w-[380px] shadow-2xl border border-gray-100 text-gray-800" onclick="event.stopPropagation()">
-        <div class="flex justify-between items-center pb-3 border-b mb-4">
-          <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-emerald-deep"></i> Antrean Offline</h3>
-          <div class="w-8 h-8 rounded-xl bg-gray-100 flex items-center justify-center cursor-pointer hover:bg-gray-200" onclick="tutupModalAntrean()"><i class="fa-solid fa-xmark"></i></div>
-        </div>
-        <div id="daftar-item-antrean" class="mb-4 max-h-[280px] overflow-y-auto space-y-2"></div>
-        <div class="flex gap-2">
-          <button onclick="kirimAntrean()" id="btn-kirim-manual" class="flex-1 bg-emerald-deep text-white py-3 rounded-xl font-bold text-xs cursor-pointer shadow">
-            <span id="text-btn-kirim">KIRIM</span>
-          </button>
-          <button onclick="tutupModalAntrean()" class="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-bold text-xs cursor-pointer">TUTUP</button>
-        </div>
-      </div>
-    </div>
 
     <!-- TOP NAV -->
     <nav class="sticky top-0 z-40 bg-emerald-deep text-white px-4 pt-7 pb-5 shadow-lg border-b border-emerald-medium/30">
@@ -131,6 +113,8 @@
             </select>
         </div>
 
+        <div id="info-kirim" class="hidden sticky bottom-28 z-30 w-full order-last bg-amber-50 border border-amber-300 text-amber-800 rounded-xl px-3 py-2 text-xs font-bold text-center shadow"></div>
+
         <div id="container-daftar-siswa" class="w-full flex flex-col gap-2">
             <div class="text-center text-xs text-slate-400 py-8 px-3 bg-white rounded-2xl border border-slate-100">Silakan pilih tanggal dan kelas untuk menampilkan daftar siswa.</div>
         </div>
@@ -142,10 +126,6 @@
   <div class="nav-it flex flex-col items-center justify-center w-20 h-full cursor-pointer" onclick="navKlik(this,'rekap');event.stopPropagation()">
     <div class="ic-wrap w-11 h-11 rounded-xl bg-emerald-medium/50 border border-white/20 flex items-center justify-center text-white shadow-sm"><i class="fa-solid fa-chart-pie text-sm"></i></div>
     <span class="text-[10px] font-bold text-white mt-1">Rekap</span>
-  </div>
-  <div class="nav-it flex flex-col items-center justify-center w-20 h-full cursor-pointer" onclick="navKlik(this,'offline');event.stopPropagation()">
-    <div class="ic-wrap w-11 h-11 rounded-xl bg-emerald-medium/50 border border-white/20 flex items-center justify-center text-white shadow-sm"><i class="fa-solid fa-database text-sm"></i></div>
-    <span class="text-[10px] font-bold text-white mt-1">Offline</span>
   </div>
   <div class="nav-it flex flex-col items-center justify-center w-20 h-full cursor-pointer" onclick="navKlik(this,'pengaturan');event.stopPropagation()">
     <div class="ic-wrap w-11 h-11 rounded-xl bg-emerald-medium/50 border border-white/20 flex items-center justify-center text-white shadow-sm"><i class="fa-solid fa-gear text-sm"></i></div>
@@ -207,19 +187,6 @@
       <p class="text-slate-700 my-0.5"><strong>Email:</strong> rahmattullah.ofc@gmail.com</p>
     </div>
     <button class="w-full py-3 bg-emerald-deep text-white font-bold text-xs rounded-xl cursor-pointer shadow" onclick="closeAbout()">TUTUP</button>
-  </div>
-</div>
-
-<!-- PWA POPUP -->
-<div id="pwa-popup" class="hidden fixed inset-0 bg-black/85 z-[800] items-center justify-center backdrop-blur-sm">
-  <div class="bg-white rounded-2xl p-6 w-[88%] max-w-[320px] text-center shadow-2xl">
-    <img src="icon-presensi.png" alt="App Icon" class="w-16 h-16 rounded-2xl mx-auto mb-3 object-cover shadow-md">
-    <h3 class="font-serif-custom font-bold text-base text-gray-900 mb-2">Instal Aplikasi</h3>
-    <p class="text-xs text-slate-600 mb-5 leading-relaxed">Pasang Aplikasi Presensi Digital Az-Zahro di layar utama untuk akses lebih cepat.</p>
-    <div class="flex gap-2">
-      <button id="btnBatal" class="flex-1 bg-transparent text-slate-600 border border-slate-200 py-2.5 rounded-xl font-bold text-xs cursor-pointer">Nanti</button>
-      <button id="btnInstalPop" class="flex-1 bg-emerald-deep text-white py-2.5 rounded-xl font-bold text-xs cursor-pointer shadow">Instal</button>
-    </div>
   </div>
 </div>
 
@@ -405,11 +372,12 @@ async function tampilkanDaftar() {
       tombol.onclick = async () => {
         tandai(opt.val);
         const berhasil = await kirimPresensiSusulan({ nama: String(s.nama), keterangan: opt.val, tanggal });
-        if (!berhasil) tandai(bacaJSON(kunciPilihan(tanggal), {})[s.nama]);
+        // Gagal terkirim: kembalikan tombol ke data terakhir yang berhasil
+        if (!berhasil) tampilkanDaftar();
       };
       grup.appendChild(tombol);
     });
-    tandai(tersimpan[s.nama]);
+    tandai(sedangKirim[`${tanggal}|${s.nama}`] || tersimpan[s.nama]);
 
     baris.append(info, grup);
     container.appendChild(baris);
@@ -429,137 +397,59 @@ async function kirimKeServer(item) {
   }
 }
 
-// Data dicatat di HP dulu (instan), lalu dikirim ke server di latar belakang
-async function kirimPresensiSusulan(item) {
-  if (!daftarTanggalSusulan().includes(item.tanggal)) {
-    updateStatusUI('✖ TANGGAL SUDAH TIDAK BERLAKU', '#e74c3c');
-    return false;
-  }
-  if (!urlSusulan()) {
-    updateStatusUI('✖ URL SCRIPT SUSULAN BELUM DIISI\nBUKA MENU PENGATURAN', '#e74c3c');
-    return false;
-  }
+// Notifikasi langsung muncul, pengiriman berjalan berurutan di latar belakang (perlu internet)
+const sedangKirim = {};   // "tanggal|nama" -> pilihan terakhir yang belum selesai terkirim
+let antreanKirim = Promise.resolve();
+let jumlahProses = 0;
+
+function perbaruiInfoKirim() {
+  const info = document.getElementById('info-kirim');
+  info.textContent = `⏳ Mengirim ${jumlahProses} data... jangan tutup halaman ini`;
+  info.classList.toggle('hidden', jumlahProses === 0);
+}
+
+function kirimPresensiSusulan(item) {
+  const gagalLangsung = (pesan) => { updateStatusUI(pesan, '#e74c3c'); return Promise.resolve(false); };
+  if (!daftarTanggalSusulan().includes(item.tanggal)) return gagalLangsung('✖ TANGGAL SUDAH TIDAK BERLAKU');
+  if (!urlSusulan()) return gagalLangsung('✖ URL SCRIPT SUSULAN BELUM DIISI\nBUKA MENU PENGATURAN');
+  if (!navigator.onLine) return gagalLangsung('✖ TIDAK ADA INTERNET\nDATA TIDAK DIKIRIM');
+
+  const id = `${item.tanggal}|${item.nama}`;
+  sedangKirim[id] = item.keterangan;
+  jumlahProses++;
+  perbaruiInfoKirim();
   bunyikan();
-  try {
-    await simpanAntrean({ id: `${item.tanggal}|${item.nama}`, versi: `${Date.now()}-${Math.random()}`, ...item });
-  } catch (e) {
-    updateStatusUI('✖ GAGAL MENYIMPAN DATA', '#e74c3c');
-    return false;
-  }
-  catatPilihan(item.tanggal, item.nama, item.keterangan);
-  if (navigator.onLine) {
-    updateStatusUI(`✔ TERCATAT: ${item.nama}\n${labelTanggal(item.tanggal)}`, '#0F5132');
-    kirimLatar();
-  } else {
-    updateStatusUI(`☁ OFFLINE: ${item.nama}\nDISIMPAN DI ANTREAN`, '#f39c12');
-  }
-  return true;
-}
+  updateStatusUI(`✔ TERCATAT: ${item.nama}\n${labelTanggal(item.tanggal)}`, '#0F5132');
 
-let pekerja = null;
-function kirimLatar() {
-  if (!pekerja) {
-    pekerja = prosesAntrean()
-      .catch(() => ({ gagal: 1, pesan: 'Antrean tidak bisa dibaca' }))
-      .finally(() => { pekerja = null; });
-  }
-  return pekerja;
-}
-
-// Kirim satu per satu; data baru dihapus dari antrean setelah server menjawab berhasil
-async function prosesAntrean() {
-  const dicoba = new Set();
-  let gagal = 0, pesan = '';
-  while (navigator.onLine && urlSusulan()) {
-    const item = (await semuaAntrean()).find(x => !dicoba.has(x.versi || x.id));
-    if (!item) break;
-    dicoba.add(item.versi || item.id);
+  const proses = antreanKirim.then(async () => {
     try {
       await kirimKeServer(item);
-      const terbaru = await ambilAntrean(item.id);
-      if (terbaru && terbaru.versi === item.versi) await hapusAntrean(item.id);
+      catatPilihan(item.tanggal, item.nama, item.keterangan);
+      return true;
     } catch (err) {
-      gagal++;
-      pesan = err.ditolak ? err.message : 'Koneksi atau URL bermasalah';
-      updateStatusUI(`✖ BELUM TERKIRIM: ${item.nama}\n${pesan}`, '#e74c3c');
-      if (!err.ditolak) break;
+      const pesan = err.ditolak ? err.message : 'Koneksi atau URL bermasalah';
+      updateStatusUI(`✖ GAGAL: ${item.nama}\n${pesan}\nSILAKAN ABSEN ULANG`, '#e74c3c');
+      return false;
+    } finally {
+      jumlahProses--;
+      if (sedangKirim[id] === item.keterangan) delete sedangKirim[id];
+      perbaruiInfoKirim();
     }
-  }
-  return { gagal, pesan };
+  });
+  antreanKirim = proses;
+  return proses;
 }
 
-/* ---------- ANTREAN OFFLINE (IndexedDB) ---------- */
-const dbSiap = new Promise((resolve, reject) => {
-  const req = indexedDB.open('PresensiSusulanDB', 1);
-  req.onupgradeneeded = e => e.target.result.createObjectStore('antrean', { keyPath: 'id' });
-  req.onsuccess = e => resolve(e.target.result);
-  req.onerror = () => reject(req.error);
+// Peringatan jika halaman ditutup saat data masih dikirim
+window.addEventListener('beforeunload', e => {
+  if (jumlahProses) { e.preventDefault(); e.returnValue = ''; }
 });
-dbSiap.catch(() => {});
-
-async function operasiAntrean(mode, aksi) {
-  const db = await dbSiap;
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('antrean', mode);
-    const req = aksi(tx.objectStore('antrean'));
-    tx.oncomplete = () => resolve(req.result);
-    tx.onerror = tx.onabort = () => reject(tx.error);
-  });
-}
-const simpanAntrean = item => operasiAntrean('readwrite', s => s.put(item));
-const hapusAntrean = id => operasiAntrean('readwrite', s => s.delete(id));
-const ambilAntrean = id => operasiAntrean('readonly', s => s.get(id));
-const semuaAntrean = () => operasiAntrean('readonly', s => s.getAll());
-
-async function muatAntrean() {
-  const cont = document.getElementById('daftar-item-antrean');
-  const tombol = document.getElementById('btn-kirim-manual');
-  const items = await semuaAntrean();
-  cont.innerHTML = '';
-  tombol.disabled = !items.length;
-  tombol.style.opacity = items.length ? '1' : '0.5';
-  if (!items.length) {
-    cont.innerHTML = "<p class='text-center text-gray-400 text-xs'>Tidak ada data offline.</p>";
-    return;
-  }
-  items.forEach(item => {
-    const kartu = document.createElement('div');
-    kartu.className = 'bg-gray-50 p-2.5 rounded-xl border-l-4 border-amber-500 text-xs whitespace-pre-line';
-    const status = (OPSI.find(o => o.val === item.keterangan) || {}).title || item.keterangan;
-    kartu.textContent = `${item.nama}\n${labelTanggal(item.tanggal)} • ${status}`;
-    cont.appendChild(kartu);
-  });
-}
-
-function bukaModalAntrean() {
-  document.getElementById('modal-antrean').style.display = 'flex';
-  muatAntrean().catch(() => updateStatusUI('✖ ANTREAN TIDAK BISA DIBUKA', '#e74c3c'));
-}
-
-function tutupModalAntrean() {
-  document.getElementById('modal-antrean').style.display = 'none';
-  resetNav();
-}
-
-async function kirimAntrean() {
-  if (!navigator.onLine) { updateStatusUI('ⓘ ANDA SEDANG OFFLINE!\nHUBUNGKAN KE INTERNET TERLEBIH DAHULU', '#e67e22'); return; }
-  if (!urlSusulan()) { updateStatusUI('✖ URL SCRIPT SUSULAN BELUM DIISI', '#e74c3c'); return; }
-  const tombol = document.getElementById('btn-kirim-manual');
-  const teks = document.getElementById('text-btn-kirim');
-  tombol.disabled = true;
-  teks.textContent = 'MENGIRIM...';
-  const { gagal, pesan } = await kirimLatar();
-  teks.textContent = 'KIRIM';
-  await muatAntrean();
-  updateStatusUI(gagal ? `✖ PENGIRIMAN GAGAL\n${pesan}` : '✔ SEMUA DATA BERHASIL TERKIRIM!', gagal ? '#e74c3c' : '#0F5132');
-}
 
 /* ---------- NAVIGASI & PENGATURAN ---------- */
 function navKlik(el, aksi) {
   resetNav();
   el.classList.add('active');
   if (aksi === 'rekap') { window.open('rekapitulasi.html', '_blank'); resetNav(); }
-  else if (aksi === 'offline') bukaModalAntrean();
   else if (aksi === 'pengaturan') { applySettings(); bukaMod('mPengaturan'); }
 }
 function resetNav() {
@@ -578,7 +468,6 @@ function tutupMod(id) {
 function onBodyClick() {
   // Di APK Cordova layar sudah fullscreen (config.xml)
   if (window.cordova || activeModal) return;
-  if (document.getElementById('modal-antrean').style.display === 'flex') return;
   if (document.getElementById('about-pop-up').style.display === 'block') return;
   if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
     document.documentElement.requestFullscreen().catch(() => {});
@@ -619,29 +508,8 @@ function updateStatusUI(pesan, warna) {
 setInterval(updateClock, 1000);
 updateClock();
 applySettings();
-// Kirim ulang sisa antrean: saat dibuka, saat online lagi, dan tiap 30 detik
-window.addEventListener('online', kirimLatar);
-setInterval(kirimLatar, 30000);
-kirimLatar();
 window.addEventListener('DOMContentLoaded', checkAndRefreshDailyStudentData);
 
-let pwaPrompt;
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  pwaPrompt = e;
-  setTimeout(() => { document.getElementById('pwa-popup').style.display = 'flex'; }, 2000);
-});
-document.getElementById('btnInstalPop').onclick = () => {
-  if (!pwaPrompt) return;
-  document.getElementById('pwa-popup').style.display = 'none';
-  pwaPrompt.prompt();
-  pwaPrompt = null;
-};
-document.getElementById('btnBatal').onclick = () => { document.getElementById('pwa-popup').style.display = 'none'; };
-
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').then(() => console.log('SW Aktif!')).catch(() => {});
-}
 document.addEventListener('deviceready', () => {
   if (window.screen && window.screen.orientation) window.screen.orientation.lock('portrait');
 }, false);
