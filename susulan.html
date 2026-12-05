@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0F5132">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>PRESENSI DIGITAL SMP & SMK AZ-ZAHRO</title>
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Integrasi Tailwind CSS -->
+    <script src="libs/tailwind.js" onerror="this.onerror=null;document.write('<script src=&quot;https://cdn.tailwindcss.com&quot;><\/script>');"></script>
+    <script>
+        window.tailwind = window.tailwind || {};
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: { deep: '#0F5132', medium: '#146c43', light: '#d1e7dd', soft: '#f0fdf4' },
+                        gold: { accent: '#D4AF37', muted: '#c5a059', light: '#fbf7eb' }
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link href="libs/fonts/fonts.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="libs/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="cordova.js"></script>
+
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+        /* Header & navbar bawah tetap diam: halaman dikunci, hanya #scroll-area yang scroll */
+        html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+        #scroll-area {
+            height: 100vh;
+            height: 100dvh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .font-serif-custom { font-family: 'Playfair Display', Georgia, serif; }
+        .nav-it.active .ic-wrap { background-color: #D4AF37; color: #0F5132; }
+    </style>
+</head>
+<body id="mainBody" class="bg-[#f8fafc] min-h-screen text-gray-800 antialiased flex flex-col justify-between overflow-x-hidden" onclick="onBodyClick()">
+
+<div id="scroll-area">
+    <!-- STATUS TOAST -->
+    <div id="status-kirim" class="fixed top-28 left-1/2 -translate-x-1/2 w-[88%] max-w-[400px] p-4 rounded-2xl z-[700] hidden text-white text-center font-bold text-xs shadow-xl backdrop-blur-md border border-white/20 whitespace-pre-line"></div>
+
+    <!-- ABOUT OVERLAY -->
+    <div id="about-overlay" class="hidden fixed inset-0 bg-black/70 z-[550]" onclick="closeAbout()"></div>
+
+    <!-- MODAL ANTREAN OFFLINE -->
+    <div id="modal-antrean" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[600] justify-center items-center p-4">
+      <div class="bg-white rounded-2xl p-5 w-full max-w-[380px] shadow-2xl border border-gray-100 text-gray-800" onclick="event.stopPropagation()">
+        <div class="flex justify-between items-center pb-3 border-b mb-4">
+          <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-emerald-deep"></i> Antrean Offline</h3>
+          <div class="w-8 h-8 rounded-xl bg-gray-100 flex items-center justify-center cursor-pointer hover:bg-gray-200" onclick="tutupModalAntrean()"><i class="fa-solid fa-xmark"></i></div>
+        </div>
+        <div id="daftar-item-antrean" class="mb-4 max-h-[280px] overflow-y-auto space-y-2"></div>
+        <div class="flex gap-2">
+          <button onclick="kirimAntrean()" id="btn-kirim-manual" class="flex-1 bg-emerald-deep text-white py-3 rounded-xl font-bold text-xs cursor-pointer shadow">
+            <span id="text-btn-kirim">KIRIM</span>
+          </button>
+          <button onclick="tutupModalAntrean()" class="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-bold text-xs cursor-pointer">TUTUP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOP NAV -->
+    <nav class="sticky top-0 z-40 bg-emerald-deep text-white px-4 pt-7 pb-5 shadow-lg border-b border-emerald-medium/30">
+      <div class="max-w-7xl mx-auto flex flex-col items-center justify-center gap-2">
+        <div class="flex items-center justify-center gap-4 w-full">
+          <img src="libs/img/logo-smp-azzahro.png" onerror="this.onerror=null;this.src='https://azzahro.web.id/presensi/logo-smp-azzahro.png';" alt="SMP" class="w-11 h-11 object-contain rounded-lg flex-shrink-0 shadow-sm">
+          <div class="text-center">
+            <h1 class="font-serif-custom text-base font-bold tracking-wide">PRESENSI SUSULAN</h1>
+            <p class="text-[10px] uppercase font-medium tracking-wider text-gold-accent">SMP ISLAM AZ-ZAHRO</p>
+            <p class="text-[10px] uppercase font-medium tracking-wider text-gold-accent">SMK AZ-ZAHRO</p>
+          </div>
+          <img src="libs/img/logo-smk-azzahro.png" onerror="this.onerror=null;this.src='https://azzahro.web.id/presensi/logo-smk-azzahro.png';" alt="SMK" class="w-11 h-11 object-contain rounded-lg flex-shrink-0 shadow-sm">
+        </div>
+        <div class="w-full pt-2 border-t border-emerald-medium/40 flex flex-col items-center justify-center">
+          <div id="header-time" class="font-serif-custom text-xl font-bold tracking-widest text-gold-accent drop-shadow-sm leading-none">00:00:00</div>
+          <div id="header-date" class="text-[10px] font-medium tracking-wider text-emerald-light uppercase mt-1"></div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- INDIKATOR SINKRONISASI DATA SISWA -->
+    <div id="sync-indicator" class="hidden w-full max-w-md mx-auto px-4 mt-3">
+      <div class="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-rotate fa-spin text-amber-600"></i>
+          <span id="sync-status-text">Memperbarui data siswa otomatis hari ini...</span>
+        </div>
+        <span id="sync-progress" class="text-[10px] bg-amber-200/60 text-amber-900 px-2 py-0.5 rounded-md font-mono">0/6</span>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT: PRESENSI SUSULAN (MANUAL) -->
+    <div class="w-full max-w-md mx-auto p-4 flex flex-col gap-4 mt-2 pb-28 items-center">
+        <div class="w-full bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+            <div class="flex items-center gap-2 pb-3 mb-3 border-b">
+                <i class="fa-solid fa-calendar-days text-emerald-deep"></i>
+                <h2 class="font-bold text-sm text-emerald-deep">Presensi Susulan</h2>
+            </div>
+
+            <label for="select-tanggal" class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">Pilih Tanggal:</label>
+            <select id="select-tanggal" onchange="tampilkanDaftar()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-xs text-gray-900 font-bold focus:border-emerald-deep outline-none cursor-pointer"></select>
+            <p class="text-[10px] text-slate-400 mt-1.5 mb-4">7 hari ke belakang.</p>
+
+            <label for="select-kelas-manual" class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">Pilih Kelas:</label>
+            <select id="select-kelas-manual" onchange="tampilkanDaftar()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-xs text-gray-900 font-bold focus:border-emerald-deep outline-none cursor-pointer">
+                <option value="" disabled selected>-- Pilih Kelas --</option>
+                <option value="KELAS 07">KELAS 07</option>
+                <option value="KELAS 08">KELAS 08</option>
+                <option value="KELAS 09">KELAS 09</option>
+                <option value="KELAS 10">KELAS 10</option>
+                <option value="KELAS 11">KELAS 11</option>
+                <option value="KELAS 12">KELAS 12</option>
+            </select>
+        </div>
+
+        <div id="container-daftar-siswa" class="w-full flex flex-col gap-2">
+            <div class="text-center text-xs text-slate-400 py-8 px-3 bg-white rounded-2xl border border-slate-100">Silakan pilih tanggal dan kelas untuk menampilkan daftar siswa.</div>
+        </div>
+    </div>
+</div>
+
+<!-- BOTTOM NAV DOCK -->
+<nav id="bottomNav" class="fixed bottom-0 left-0 right-0 h-24 bg-emerald-deep border-t border-emerald-medium/40 shadow-2xl z-[200] flex items-center justify-around px-2 pb-2">
+  <div class="nav-it flex flex-col items-center justify-center w-20 h-full cursor-pointer" onclick="navKlik(this,'rekap');event.stopPropagation()">
+    <div class="ic-wrap w-11 h-11 rounded-xl bg-emerald-medium/50 border border-white/20 flex items-center justify-center text-white shadow-sm"><i class="fa-solid fa-chart-pie text-sm"></i></div>
+    <span class="text-[10px] font-bold text-white mt-1">Rekap</span>
+  </div>
+  <div class="nav-it flex flex-col items-center justify-center w-20 h-full cursor-pointer" onclick="navKlik(this,'offline');event.stopPropagation()">
+    <div class="ic-wrap w-11 h-11 rounded-xl bg-emerald-medium/50 border border-white/20 flex items-center justify-center text-white shadow-sm"><i class="fa-solid fa-database text-sm"></i></div>
+    <span class="text-[10px] font-bold text-white mt-1">Offline</span>
+  </div>
+  <div class="nav-it flex flex-col items-center justify-center w-20 h-full cursor-pointer" onclick="navKlik(this,'pengaturan');event.stopPropagation()">
+    <div class="ic-wrap w-11 h-11 rounded-xl bg-emerald-medium/50 border border-white/20 flex items-center justify-center text-white shadow-sm"><i class="fa-solid fa-gear text-sm"></i></div>
+    <span class="text-[10px] font-bold text-white mt-1">Pengaturan</span>
+  </div>
+</nav>
+
+<!-- MODAL PENGATURAN -->
+<div class="hidden fixed inset-0 bg-black/75 z-[500] items-center justify-center p-4" id="mPengaturan" onclick="tutupMod('mPengaturan')">
+  <div class="bg-white rounded-2xl p-5 w-full max-w-[370px] shadow-2xl text-gray-800" onclick="event.stopPropagation()">
+    <div class="flex justify-between items-center pb-3 border-b mb-4">
+      <h3 class="font-bold text-sm font-serif-custom flex items-center gap-2"><i class="fa-solid fa-sliders text-emerald-deep"></i> Pengaturan</h3>
+      <div class="w-8 h-8 rounded-xl bg-gray-100 flex items-center justify-center cursor-pointer hover:bg-gray-200" onclick="tutupMod('mPengaturan')"><i class="fa-solid fa-xmark"></i></div>
+    </div>
+
+    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">🔔 Suara Notifikasi</div>
+    <div class="flex justify-between items-center gap-2 text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl mb-4">
+      <label class="font-semibold text-slate-700">Pilih Suara</label>
+      <select id="sound-choice" class="bg-white border border-slate-300 rounded-lg p-1.5 text-xs outline-none w-1/2">
+        <option value="notification/Notif01.mp3">Default</option>
+        <option value="notification/Notif02.mp3">Notifikasi 01</option>
+        <option value="notification/Notif03.mp3">Notifikasi 02</option>
+        <option value="notification/apple-success.mp3">Apple Success</option>
+        <option value="notification/success.mp3">Success</option>
+        <option value="notification/Done.mp3">Done</option>
+        <option value="notification/Notif-ML.mp3">Notifikasi ML</option>
+        <option value="notification/Mission-success.mp3">Mission Success</option>
+        <option value="notification/Success-fanfare-trumpets.mp3">Success Fanfare</option>
+        <option value="notification/floraphonic-cute-animal-squeak-1.mp3">Squeak 1</option>
+        <option value="notification/floraphonic-cute-animal-squeak-2.mp3">Squeak 2</option>
+        <option value="notification/Yayyy.mp3">Yayyy!!</option>
+        <option value="notification/kiw-kiw-cukurukuk-small-child.mp3">Kiw-kiw Child</option>
+        <option value="notification/kiw-kiw-original.mp3">Kiw-kiw Original</option>
+      </select>
+    </div>
+
+    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">🔗 URL Script Presensi Susulan</div>
+    <input type="url" id="url-susulan" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs outline-none mb-4">
+
+    <button onclick="event.stopPropagation();showAbout()" class="w-full mb-3 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-slate-700 font-bold text-xs cursor-pointer flex items-center justify-center gap-2">
+      <i class="fa-solid fa-circle-info text-emerald-deep"></i> Tentang Aplikasi
+    </button>
+    <button class="w-full py-3 bg-emerald-deep text-white font-bold text-xs rounded-xl cursor-pointer shadow" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk"></i> &nbsp;SIMPAN</button>
+  </div>
+</div>
+
+<!-- TENTANG -->
+<div id="about-pop-up" class="hidden fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[560] w-[90%] max-w-[340px]">
+  <div class="bg-white rounded-2xl p-5 shadow-2xl text-gray-800 max-h-[82vh] overflow-y-auto">
+    <div class="flex justify-between items-center pb-3 border-b mb-4">
+      <h3 class="font-bold text-sm font-serif-custom flex items-center gap-2"><i class="fa-solid fa-circle-info text-emerald-deep"></i> Tentang Aplikasi</h3>
+      <div class="w-8 h-8 rounded-xl bg-gray-100 flex items-center justify-center cursor-pointer hover:bg-gray-200" onclick="closeAbout()"><i class="fa-solid fa-xmark"></i></div>
+    </div>
+    <p class="text-xs leading-relaxed text-slate-600 mb-4">"Aplikasi Presensi Digital SMP Islam &amp; SMK Az-Zahro hadir sebagai solusi inovatif dalam mendukung digitalisasi pendidikan serta efisiensi administrasi sekolah. Aplikasi ini membantu melengkapi data kehadiran yang terlewat dengan cepat dan akurat."</p>
+    <div class="bg-slate-50 p-3 rounded-xl text-[11px] border-l-4 border-emerald-deep mb-4">
+      <div class="font-bold text-emerald-deep mb-1">IT DIGITALIZATION</div>
+      <div class="font-bold text-slate-500 mb-2 text-[10px]">SMP ISLAM AZ-ZAHRO &amp; SMK AZ-ZAHRO</div>
+      <p class="text-slate-700 my-0.5"><strong>Created by ops:</strong> Rahmattullah</p>
+      <p class="text-slate-700 my-0.5"><strong>Email:</strong> rahmattullah.ofc@gmail.com</p>
+    </div>
+    <button class="w-full py-3 bg-emerald-deep text-white font-bold text-xs rounded-xl cursor-pointer shadow" onclick="closeAbout()">TUTUP</button>
+  </div>
+</div>
+
+<!-- PWA POPUP -->
+<div id="pwa-popup" class="hidden fixed inset-0 bg-black/85 z-[800] items-center justify-center backdrop-blur-sm">
+  <div class="bg-white rounded-2xl p-6 w-[88%] max-w-[320px] text-center shadow-2xl">
+    <img src="icon-presensi.png" alt="App Icon" class="w-16 h-16 rounded-2xl mx-auto mb-3 object-cover shadow-md">
+    <h3 class="font-serif-custom font-bold text-base text-gray-900 mb-2">Instal Aplikasi</h3>
+    <p class="text-xs text-slate-600 mb-5 leading-relaxed">Pasang Aplikasi Presensi Digital Az-Zahro di layar utama untuk akses lebih cepat.</p>
+    <div class="flex gap-2">
+      <button id="btnBatal" class="flex-1 bg-transparent text-slate-600 border border-slate-200 py-2.5 rounded-xl font-bold text-xs cursor-pointer">Nanti</button>
+      <button id="btnInstalPop" class="flex-1 bg-emerald-deep text-white py-2.5 rounded-xl font-bold text-xs cursor-pointer shadow">Instal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// URL kode.gs lama: HANYA dipakai untuk mengambil daftar siswa (getRekap)
+const scriptURL = 'https://script.google.com/macros/s/AKfycbwzJeGPQLKAYIOMUWht45sHz3Vv-JBOJ9jfeFZ434ANaT8sPSe2JQI441YoZBrdqV9a/exec';
+// URL script susulan (kode_susulan.gs). Isi di sini, atau lewat menu Pengaturan.
+const SUSULAN_URL_BAWAAN = 'https://script.google.com/macros/s/AKfycbzF3aICU3uXy0Mtty0K2KmIaxy2BBmkTSh4M1DRxdF28OfuoSIinS04hiLRxKZqZ-BG/exec';
+
+const DAFTAR_KELAS = ['KELAS 07', 'KELAS 08', 'KELAS 09', 'KELAS 10', 'KELAS 11', 'KELAS 12'];
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+let activeModal = null;
+let hariAktif = '';
+let nomorMuat = 0;
+let toastTimer = null;
+
+function formatISO(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function formatPanjang(d) {
+  return `${HARI[d.getDay()]}, ${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
+}
+function labelTanggal(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return formatPanjang(new Date(y, m - 1, d));
+}
+
+// 1 sampai 7 hari sebelum hari ini, tanpa hari Minggu
+function daftarTanggalSusulan(sekarang = new Date()) {
+  const hasil = [];
+  for (let i = 1; i <= 7; i++) {
+    const d = new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate() - i);
+    if (d.getDay() !== 0) hasil.push(formatISO(d));
+  }
+  return hasil;
+}
+
+function isiDropdownTanggal() {
+  const select = document.getElementById('select-tanggal');
+  const sebelumnya = select.value;
+  const daftar = daftarTanggalSusulan();
+  select.innerHTML = '';
+  select.add(new Option('-- Pilih Tanggal --', ''));
+  select.options[0].disabled = true;
+  daftar.forEach(iso => select.add(new Option(labelTanggal(iso), iso)));
+  select.value = daftar.includes(sebelumnya) ? sebelumnya : '';
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('header-time').textContent =
+    [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+  document.getElementById('header-date').textContent = formatPanjang(now);
+  // Perbarui pilihan tanggal jika aplikasi dibiarkan terbuka melewati tengah malam
+  if (hariAktif !== formatISO(now)) {
+    hariAktif = formatISO(now);
+    isiDropdownTanggal();
+    tampilkanDaftar();
+  }
+}
+
+function bacaJSON(key, cadangan) {
+  try { return JSON.parse(localStorage.getItem(key)) || cadangan; } catch (e) { return cadangan; }
+}
+function ambilConfig() {
+  return bacaJSON('absensiConfig', { sound: 'notification/Notif01.mp3' });
+}
+function urlSusulan() {
+  return (ambilConfig().urlSusulan || SUSULAN_URL_BAWAAN).trim();
+}
+function bunyikan() {
+  new Audio(ambilConfig().sound).play().catch(() => {});
+}
+
+/* ---------- DATA SISWA ---------- */
+async function ambilSiswaOnline(kelas) {
+  const response = await fetch(`${scriptURL}?action=getRekap&kelas=${encodeURIComponent(kelas)}`);
+  const json = await response.json();
+  if (json.status !== 'success' || !json.data) throw new Error('Data siswa tidak tersedia');
+  localStorage.setItem(`siswa_cache_${kelas}`, JSON.stringify(json.data));
+  return json.data;
+}
+
+async function checkAndRefreshDailyStudentData() {
+  const todayStr = formatISO(new Date());
+  if (localStorage.getItem('last_sync_student_date') === todayStr || !navigator.onLine) return;
+
+  const indikator = document.getElementById('sync-indicator');
+  const teks = document.getElementById('sync-status-text');
+  const progres = document.getElementById('sync-progress');
+  indikator.classList.remove('hidden');
+
+  let sukses = 0;
+  for (let i = 0; i < DAFTAR_KELAS.length; i++) {
+    teks.textContent = `Sinkronisasi ${DAFTAR_KELAS[i]}...`;
+    progres.textContent = `${i + 1}/${DAFTAR_KELAS.length}`;
+    try { await ambilSiswaOnline(DAFTAR_KELAS[i]); sukses++; }
+    catch (err) { console.error('Gagal memperbarui cache ' + DAFTAR_KELAS[i], err); }
+  }
+
+  teks.textContent = `Sinkronisasi selesai (${sukses}/${DAFTAR_KELAS.length} kelas)`;
+  setTimeout(() => indikator.classList.add('hidden'), 2500);
+  if (sukses === DAFTAR_KELAS.length) localStorage.setItem('last_sync_student_date', todayStr);
+}
+
+/* ---------- DAFTAR SISWA ---------- */
+const OPSI = [
+  { val: '●', label: 'H', title: 'Hadir', aktif: 'border-emerald-600 bg-emerald-600 text-white', diam: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
+  { val: 'S', label: 'S', title: 'Sakit', aktif: 'border-blue-600 bg-blue-600 text-white', diam: 'border-blue-200 bg-blue-50 text-blue-700' },
+  { val: 'I', label: 'I', title: 'Izin',  aktif: 'border-amber-500 bg-amber-500 text-white', diam: 'border-amber-200 bg-amber-50 text-amber-700' },
+  { val: 'A', label: 'A', title: 'Alpa',  aktif: 'border-rose-600 bg-rose-600 text-white', diam: 'border-rose-200 bg-rose-50 text-rose-700' }
+];
+const KELAS_TOMBOL = 'w-7 h-7 rounded border cursor-pointer transition-all text-xs font-bold select-none';
+
+function pesanKotak(teks, warna = 'text-slate-400') {
+  const div = document.createElement('div');
+  div.className = `text-center text-xs ${warna} py-8 px-3 bg-white rounded-2xl border border-slate-100`;
+  div.textContent = teks;
+  document.getElementById('container-daftar-siswa').replaceChildren(div);
+}
+
+const kunciPilihan = (tanggal) => `susulan_pilihan_${tanggal}`;
+
+function catatPilihan(tanggal, nama, nilai) {
+  const data = bacaJSON(kunciPilihan(tanggal), {});
+  data[nama] = nilai;
+  localStorage.setItem(kunciPilihan(tanggal), JSON.stringify(data));
+}
+
+async function tampilkanDaftar() {
+  const nomor = ++nomorMuat;
+  const tanggal = document.getElementById('select-tanggal').value;
+  const kelas = document.getElementById('select-kelas-manual').value;
+  if (!tanggal || !kelas) { pesanKotak('Silakan pilih tanggal dan kelas untuk menampilkan daftar siswa.'); return; }
+
+  pesanKotak(`Memuat data siswa ${kelas}...`);
+  let siswa = bacaJSON(`siswa_cache_${kelas}`, null);
+  if (!siswa && navigator.onLine) {
+    try { siswa = await ambilSiswaOnline(kelas); } catch (e) {}
+  }
+  if (nomor !== nomorMuat) return; // pilihan sudah berganti
+  if (!siswa || !siswa.length) {
+    pesanKotak(`Tidak ada data siswa untuk ${kelas}. Pastikan terhubung internet untuk sinkronisasi awal.`, 'text-red-500 font-bold');
+    return;
+  }
+
+  const container = document.getElementById('container-daftar-siswa');
+  const judul = document.createElement('div');
+  judul.className = 'bg-gold-light border border-gold-accent/50 rounded-xl px-3 py-2 text-xs font-bold text-emerald-deep text-center';
+  judul.textContent = `${kelas} • ${labelTanggal(tanggal)}`;
+  container.replaceChildren(judul);
+
+  const tersimpan = bacaJSON(kunciPilihan(tanggal), {});
+
+  siswa.forEach((s, index) => {
+    const baris = document.createElement('div');
+    baris.className = 'bg-white px-2.5 py-2 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between gap-1.5';
+
+    const info = document.createElement('div');
+    info.className = 'flex items-center gap-1.5 min-w-0 flex-1 pr-1';
+    const nomorUrut = document.createElement('div');
+    nomorUrut.className = 'w-5 h-5 rounded bg-emerald-soft border border-emerald-light flex items-center justify-center font-bold text-emerald-deep text-[10px] flex-shrink-0';
+    nomorUrut.textContent = index + 1;
+    const nama = document.createElement('div');
+    nama.className = 'min-w-0 flex-1 text-[10px] sm:text-xs font-bold text-slate-800 leading-tight break-words';
+    nama.textContent = s.nama;
+    info.append(nomorUrut, nama);
+
+    const grup = document.createElement('div');
+    grup.className = 'flex items-center gap-1 flex-shrink-0';
+    const tandai = (nilai) => {
+      [...grup.children].forEach((tombol, i) => {
+        tombol.className = `${KELAS_TOMBOL} ${OPSI[i].val === nilai ? OPSI[i].aktif : OPSI[i].diam}`;
+      });
+    };
+    OPSI.forEach(opt => {
+      const tombol = document.createElement('button');
+      tombol.type = 'button';
+      tombol.title = opt.title;
+      tombol.textContent = opt.label;
+      tombol.onclick = async () => {
+        tandai(opt.val);
+        const berhasil = await kirimPresensiSusulan({ nama: String(s.nama), keterangan: opt.val, tanggal });
+        if (!berhasil) tandai(bacaJSON(kunciPilihan(tanggal), {})[s.nama]);
+      };
+      grup.appendChild(tombol);
+    });
+    tandai(tersimpan[s.nama]);
+
+    baris.append(info, grup);
+    container.appendChild(baris);
+  });
+}
+
+/* ---------- PENGIRIMAN ---------- */
+async function kirimKeServer(item) {
+  const url = urlSusulan();
+  const query = new URLSearchParams({ nama: item.nama, keterangan: item.keterangan, tanggal: item.tanggal });
+  const response = await fetch(`${url}?${query}`, { cache: 'no-store' });
+  const json = await response.json();
+  if (json.status !== 'success') {
+    const err = new Error(json.message || 'Ditolak server');
+    err.ditolak = true;
+    throw err;
+  }
+}
+
+// Data dicatat di HP dulu (instan), lalu dikirim ke server di latar belakang
+async function kirimPresensiSusulan(item) {
+  if (!daftarTanggalSusulan().includes(item.tanggal)) {
+    updateStatusUI('✖ TANGGAL SUDAH TIDAK BERLAKU', '#e74c3c');
+    return false;
+  }
+  if (!urlSusulan()) {
+    updateStatusUI('✖ URL SCRIPT SUSULAN BELUM DIISI\nBUKA MENU PENGATURAN', '#e74c3c');
+    return false;
+  }
+  bunyikan();
+  try {
+    await simpanAntrean({ id: `${item.tanggal}|${item.nama}`, versi: `${Date.now()}-${Math.random()}`, ...item });
+  } catch (e) {
+    updateStatusUI('✖ GAGAL MENYIMPAN DATA', '#e74c3c');
+    return false;
+  }
+  catatPilihan(item.tanggal, item.nama, item.keterangan);
+  if (navigator.onLine) {
+    updateStatusUI(`✔ TERCATAT: ${item.nama}\n${labelTanggal(item.tanggal)}`, '#0F5132');
+    kirimLatar();
+  } else {
+    updateStatusUI(`☁ OFFLINE: ${item.nama}\nDISIMPAN DI ANTREAN`, '#f39c12');
+  }
+  return true;
+}
+
+let pekerja = null;
+function kirimLatar() {
+  if (!pekerja) {
+    pekerja = prosesAntrean()
+      .catch(() => ({ gagal: 1, pesan: 'Antrean tidak bisa dibaca' }))
+      .finally(() => { pekerja = null; });
+  }
+  return pekerja;
+}
+
+// Kirim satu per satu; data baru dihapus dari antrean setelah server menjawab berhasil
+async function prosesAntrean() {
+  const dicoba = new Set();
+  let gagal = 0, pesan = '';
+  while (navigator.onLine && urlSusulan()) {
+    const item = (await semuaAntrean()).find(x => !dicoba.has(x.versi || x.id));
+    if (!item) break;
+    dicoba.add(item.versi || item.id);
+    try {
+      await kirimKeServer(item);
+      const terbaru = await ambilAntrean(item.id);
+      if (terbaru && terbaru.versi === item.versi) await hapusAntrean(item.id);
+    } catch (err) {
+      gagal++;
+      pesan = err.ditolak ? err.message : 'Koneksi atau URL bermasalah';
+      updateStatusUI(`✖ BELUM TERKIRIM: ${item.nama}\n${pesan}`, '#e74c3c');
+      if (!err.ditolak) break;
+    }
+  }
+  return { gagal, pesan };
+}
+
+/* ---------- ANTREAN OFFLINE (IndexedDB) ---------- */
+const dbSiap = new Promise((resolve, reject) => {
+  const req = indexedDB.open('PresensiSusulanDB', 1);
+  req.onupgradeneeded = e => e.target.result.createObjectStore('antrean', { keyPath: 'id' });
+  req.onsuccess = e => resolve(e.target.result);
+  req.onerror = () => reject(req.error);
+});
+dbSiap.catch(() => {});
+
+async function operasiAntrean(mode, aksi) {
+  const db = await dbSiap;
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('antrean', mode);
+    const req = aksi(tx.objectStore('antrean'));
+    tx.oncomplete = () => resolve(req.result);
+    tx.onerror = tx.onabort = () => reject(tx.error);
+  });
+}
+const simpanAntrean = item => operasiAntrean('readwrite', s => s.put(item));
+const hapusAntrean = id => operasiAntrean('readwrite', s => s.delete(id));
+const ambilAntrean = id => operasiAntrean('readonly', s => s.get(id));
+const semuaAntrean = () => operasiAntrean('readonly', s => s.getAll());
+
+async function muatAntrean() {
+  const cont = document.getElementById('daftar-item-antrean');
+  const tombol = document.getElementById('btn-kirim-manual');
+  const items = await semuaAntrean();
+  cont.innerHTML = '';
+  tombol.disabled = !items.length;
+  tombol.style.opacity = items.length ? '1' : '0.5';
+  if (!items.length) {
+    cont.innerHTML = "<p class='text-center text-gray-400 text-xs'>Tidak ada data offline.</p>";
+    return;
+  }
+  items.forEach(item => {
+    const kartu = document.createElement('div');
+    kartu.className = 'bg-gray-50 p-2.5 rounded-xl border-l-4 border-amber-500 text-xs whitespace-pre-line';
+    const status = (OPSI.find(o => o.val === item.keterangan) || {}).title || item.keterangan;
+    kartu.textContent = `${item.nama}\n${labelTanggal(item.tanggal)} • ${status}`;
+    cont.appendChild(kartu);
+  });
+}
+
+function bukaModalAntrean() {
+  document.getElementById('modal-antrean').style.display = 'flex';
+  muatAntrean().catch(() => updateStatusUI('✖ ANTREAN TIDAK BISA DIBUKA', '#e74c3c'));
+}
+
+function tutupModalAntrean() {
+  document.getElementById('modal-antrean').style.display = 'none';
+  resetNav();
+}
+
+async function kirimAntrean() {
+  if (!navigator.onLine) { updateStatusUI('ⓘ ANDA SEDANG OFFLINE!\nHUBUNGKAN KE INTERNET TERLEBIH DAHULU', '#e67e22'); return; }
+  if (!urlSusulan()) { updateStatusUI('✖ URL SCRIPT SUSULAN BELUM DIISI', '#e74c3c'); return; }
+  const tombol = document.getElementById('btn-kirim-manual');
+  const teks = document.getElementById('text-btn-kirim');
+  tombol.disabled = true;
+  teks.textContent = 'MENGIRIM...';
+  const { gagal, pesan } = await kirimLatar();
+  teks.textContent = 'KIRIM';
+  await muatAntrean();
+  updateStatusUI(gagal ? `✖ PENGIRIMAN GAGAL\n${pesan}` : '✔ SEMUA DATA BERHASIL TERKIRIM!', gagal ? '#e74c3c' : '#0F5132');
+}
+
+/* ---------- NAVIGASI & PENGATURAN ---------- */
+function navKlik(el, aksi) {
+  resetNav();
+  el.classList.add('active');
+  if (aksi === 'rekap') { window.open('rekapitulasi.html', '_blank'); resetNav(); }
+  else if (aksi === 'offline') bukaModalAntrean();
+  else if (aksi === 'pengaturan') { applySettings(); bukaMod('mPengaturan'); }
+}
+function resetNav() {
+  document.querySelectorAll('.nav-it').forEach(n => n.classList.remove('active'));
+}
+function bukaMod(id) {
+  if (activeModal) tutupMod(activeModal);
+  document.getElementById(id).style.display = 'flex';
+  activeModal = id;
+}
+function tutupMod(id) {
+  document.getElementById(id).style.display = 'none';
+  if (activeModal === id) activeModal = null;
+  resetNav();
+}
+function onBodyClick() {
+  // Di APK Cordova layar sudah fullscreen (config.xml)
+  if (window.cordova || activeModal) return;
+  if (document.getElementById('modal-antrean').style.display === 'flex') return;
+  if (document.getElementById('about-pop-up').style.display === 'block') return;
+  if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}
+function applySettings() {
+  document.getElementById('sound-choice').value = ambilConfig().sound;
+  document.getElementById('url-susulan').value = urlSusulan();
+}
+function saveSettings() {
+  const url = document.getElementById('url-susulan').value.trim();
+  if (url && (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url) || url === scriptURL)) {
+    updateStatusUI('✖ URL TIDAK VALID\nGUNAKAN URL SCRIPT SUSULAN YANG BARU', '#e74c3c');
+    return;
+  }
+  localStorage.setItem('absensiConfig', JSON.stringify({ sound: document.getElementById('sound-choice').value, urlSusulan: url }));
+  bunyikan();
+  tutupMod('mPengaturan');
+}
+function showAbout() {
+  document.getElementById('about-pop-up').style.display = 'block';
+  document.getElementById('about-overlay').style.display = 'block';
+}
+function closeAbout() {
+  document.getElementById('about-pop-up').style.display = 'none';
+  document.getElementById('about-overlay').style.display = 'none';
+}
+function updateStatusUI(pesan, warna) {
+  const s = document.getElementById('status-kirim');
+  s.textContent = pesan;
+  s.style.backgroundColor = warna;
+  s.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { s.style.display = 'none'; }, 4000);
+}
+
+/* ---------- INISIALISASI ---------- */
+setInterval(updateClock, 1000);
+updateClock();
+applySettings();
+// Kirim ulang sisa antrean: saat dibuka, saat online lagi, dan tiap 30 detik
+window.addEventListener('online', kirimLatar);
+setInterval(kirimLatar, 30000);
+kirimLatar();
+window.addEventListener('DOMContentLoaded', checkAndRefreshDailyStudentData);
+
+let pwaPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  pwaPrompt = e;
+  setTimeout(() => { document.getElementById('pwa-popup').style.display = 'flex'; }, 2000);
+});
+document.getElementById('btnInstalPop').onclick = () => {
+  if (!pwaPrompt) return;
+  document.getElementById('pwa-popup').style.display = 'none';
+  pwaPrompt.prompt();
+  pwaPrompt = null;
+};
+document.getElementById('btnBatal').onclick = () => { document.getElementById('pwa-popup').style.display = 'none'; };
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').then(() => console.log('SW Aktif!')).catch(() => {});
+}
+document.addEventListener('deviceready', () => {
+  if (window.screen && window.screen.orientation) window.screen.orientation.lock('portrait');
+}, false);
+</script>
+</body>
+</html>
