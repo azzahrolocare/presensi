@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rekap Kehadiran Siswa - Az-Zahro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rekap Bulanan Kehadiran Siswa - Az-Zahro</title>
   <style>
     :root {
       --primary: #0F5132;
@@ -26,6 +26,10 @@
       margin: 0;
       padding: 0;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
     }
 
     body {
@@ -77,6 +81,7 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     /* Container */
@@ -221,6 +226,9 @@
       text-align: center;
       border-bottom: 2px solid var(--border);
       color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 5;
     }
 
     th.col-no { background: var(--primary); width: 58px; }
@@ -329,13 +337,238 @@
       to { transform: rotate(360deg); }
     }
 
-    @media (max-width: 600px) {
-      .sticky-footer-inner {
-        flex-direction: column;
-        align-items: stretch;
+    /* =====================================================================
+       MODE KHUSUS HP (Satu Layar / Full Viewport Mobile App Layout)
+       ===================================================================== */
+    @media (max-width: 768px) {
+      html, body {
+        height: 100dvh;
+        overflow: hidden;
+        padding-bottom: 0;
       }
+
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .header {
+        flex-shrink: 0;
+        position: relative;
+        padding: 10px 12px;
+        border-bottom-width: 3px;
+      }
+
+      .header-inner {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+
+      .brand {
+        min-width: 0;
+      }
+
+      .brand h1 {
+        font-size: 0.98rem;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .brand p {
+        font-size: 0.7rem;
+        margin-top: 1px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .badge-status {
+        font-size: 0.68rem;
+        padding: 4px 8px;
+        flex-shrink: 0;
+      }
+
+      .container {
+        flex: 1;
+        min-height: 0;
+        width: 100%;
+        margin: 0;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow: hidden;
+      }
+
+      .card {
+        margin-bottom: 0;
+        padding: 10px;
+        border-radius: 10px;
+      }
+
+      /* Panel Filter Ringkas 2 Kolom */
+      .filters-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .form-group label {
+        font-size: 0.68rem;
+        margin-bottom: 3px;
+      }
+
+      select {
+        padding: 7px 8px;
+        font-size: 0.82rem;
+        border-radius: 8px;
+      }
+
+      .filters-grid .form-group:last-child {
+        grid-column: 1 / -1;
+      }
+
+      #btnMuat {
+        padding: 8px 12px;
+        font-size: 0.84rem;
+        border-radius: 8px;
+      }
+
+      .alert {
+        margin-bottom: 0;
+        padding: 7px 10px;
+        font-size: 0.76rem;
+        border-radius: 8px;
+        flex-shrink: 0;
+      }
+
+      /* Kartu Tabel Mengisi Sisa Layar */
+      .table-card {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 8px;
+        overflow: hidden;
+      }
+
+      .table-header-info {
+        margin-bottom: 6px;
+        gap: 6px;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+      }
+
+      .table-title {
+        font-size: 0.82rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      #studentCount {
+        font-size: 0.72rem !important;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .table-wrap {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 8px;
+      }
+
+      /* Tabel Muat 100% Lebar Layar HP Tanpa Scroll Samping */
+      table {
+        min-width: 0;
+        width: 100%;
+        table-layout: fixed;
+      }
+
+      thead th {
+        padding: 7px 2px;
+        font-size: 0.7rem;
+      }
+
+      th.col-no { width: 28px; }
+      th.col-nama { width: auto; padding-left: 6px; }
+      th.col-h, th.col-a, th.col-i, th.col-s { width: 42px; }
+
+      tbody td {
+        padding: 5px 2px;
+      }
+
+      td.td-no {
+        font-size: 0.72rem;
+      }
+
+      td.td-nama {
+        font-size: 0.76rem;
+        line-height: 1.2;
+        padding-left: 6px;
+        padding-right: 4px;
+        word-break: break-word;
+      }
+
+      .input-hais {
+        width: 36px;
+        padding: 5px 2px;
+        font-size: 0.78rem;
+        border-radius: 6px;
+        border-width: 1px;
+      }
+
+      /* Sembunyikan panah up/down pada input number di HP agar lebih rapi */
+      .input-hais::-webkit-outer-spin-button,
+      .input-hais::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      .input-hais[type=number] {
+        -moz-appearance: textfield;
+      }
+
+      .empty-state {
+        padding: 24px 12px;
+        font-size: 0.82rem;
+      }
+
+      /* Footer Menempel Rapi di Bawah Satu Layar */
+      .sticky-footer {
+        position: relative;
+        flex-shrink: 0;
+        padding: 8px 10px;
+        border-top-width: 2px;
+      }
+
+      .sticky-footer-inner {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
       .summary-pills {
-        justify-content: center;
+        gap: 4px;
+        flex-wrap: nowrap;
+        font-size: 0.7rem;
+      }
+
+      .pill {
+        padding: 4px 6px;
+      }
+
+      #btnSimpan {
+        padding: 8px 12px;
+        font-size: 0.78rem;
+        border-radius: 8px;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
     }
   </style>
@@ -345,8 +578,8 @@
   <header class="header">
     <div class="header-inner">
       <div class="brand">
-        <h1>Rekap Kehadiran Siswa</h1>
-        <p>Lembaga Pendidikan Az-Zahro</p>
+        <h1>Rekap Bulanan Kehadiran Siswa</h1>
+        <p>Lembaga SMP & SMK Az-Zahro</p>
       </div>
       <div class="badge-status" id="statusBadge">Memuat Kelas...</div>
     </div>
@@ -393,7 +626,7 @@
     <div id="alertBox" class="alert"></div>
 
     <!-- Tabel Data Siswa -->
-    <section class="card">
+    <section class="card table-card">
       <div class="table-header-info">
         <div class="table-title" id="tableTitle">Silakan pilih Kelas dan Bulan terlebih dahulu</div>
         <div style="font-size: 0.85rem; color: var(--muted);" id="studentCount">0 Siswa</div>
@@ -405,10 +638,10 @@
             <tr>
               <th class="col-no">NO</th>
               <th class="col-nama">NAMA SISWA</th>
-              <th class="col-h">H (Hadir)</th>
-              <th class="col-a">A (Alpa)</th>
-              <th class="col-i">I (Izin)</th>
-              <th class="col-s">S (Sakit)</th>
+              <th class="col-h">H</th>
+              <th class="col-a">A</th>
+              <th class="col-i">I</th>
+              <th class="col-s">S</th>
             </tr>
           </thead>
           <tbody id="tableBody">
@@ -426,14 +659,8 @@
   <!-- Footer Simpan -->
   <div class="sticky-footer">
     <div class="sticky-footer-inner">
-      <div class="summary-pills">
-        <span class="pill pill-h">H: <span id="sumH">0</span></span>
-        <span class="pill pill-a">A: <span id="sumA">0</span></span>
-        <span class="pill pill-i">I: <span id="sumI">0</span></span>
-        <span class="pill pill-s">S: <span id="sumS">0</span></span>
-      </div>
-      <button id="btnSimpan" class="btn btn-gold" onclick="simpanData()" disabled>
-        Simpan Rekap Kehadiran
+      <button id="btnSimpan" class="btn btn-gold" style="width: 100%;" onclick="simpanData()" disabled>
+        Simpan Rekap
       </button>
     </div>
   </div>
@@ -585,10 +812,10 @@
         <tr>
           <td class="td-no">${s.no !== "" ? s.no : idx + 1}</td>
           <td class="td-nama">${escapeHtml(s.nama)}</td>
-          <td><input type="number" min="0" class="input-hais" data-idx="${idx}" data-field="h" value="${s.h}" oninput="updateVal(this)"></td>
-          <td><input type="number" min="0" class="input-hais" data-idx="${idx}" data-field="a" value="${s.a}" oninput="updateVal(this)"></td>
-          <td><input type="number" min="0" class="input-hais" data-idx="${idx}" data-field="i" value="${s.i}" oninput="updateVal(this)"></td>
-          <td><input type="number" min="0" class="input-hais" data-idx="${idx}" data-field="s" value="${s.s}" oninput="updateVal(this)"></td>
+          <td><input type="number" inputmode="numeric" min="0" class="input-hais" data-idx="${idx}" data-field="h" value="${s.h}" oninput="updateVal(this)"></td>
+          <td><input type="number" inputmode="numeric" min="0" class="input-hais" data-idx="${idx}" data-field="a" value="${s.a}" oninput="updateVal(this)"></td>
+          <td><input type="number" inputmode="numeric" min="0" class="input-hais" data-idx="${idx}" data-field="i" value="${s.i}" oninput="updateVal(this)"></td>
+          <td><input type="number" inputmode="numeric" min="0" class="input-hais" data-idx="${idx}" data-field="s" value="${s.s}" oninput="updateVal(this)"></td>
         </tr>
       `).join("");
     }
@@ -608,10 +835,14 @@
         i += Number(item.i) || 0;
         s += Number(item.s) || 0;
       });
-      document.getElementById("sumH").textContent = h;
-      document.getElementById("sumA").textContent = a;
-      document.getElementById("sumI").textContent = i;
-      document.getElementById("sumS").textContent = s;
+      const elH = document.getElementById("sumH");
+      const elA = document.getElementById("sumA");
+      const elI = document.getElementById("sumI");
+      const elS = document.getElementById("sumS");
+      if (elH) elH.textContent = h;
+      if (elA) elA.textContent = a;
+      if (elI) elI.textContent = i;
+      if (elS) elS.textContent = s;
     }
 
     // Simpan ke Google Sheets
@@ -652,7 +883,7 @@
         showAlert("Gagal menyimpan: " + err.message, "error");
       } finally {
         btnSimpan.disabled = false;
-        btnSimpan.textContent = "Simpan Rekap Kehadiran";
+        btnSimpan.textContent = "Simpan Rekap";
       }
     }
 
