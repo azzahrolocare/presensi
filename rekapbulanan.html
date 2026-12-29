@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Rekap Bulanan Kehadiran Siswa - Az-Zahro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rekap Bulanan Kehadiran Siswa</title>
   <style>
     :root {
       --primary: #0F5132;
@@ -28,22 +28,24 @@
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
-    html, body {
-      height: 100%;
+    html {
+      height: auto;
+      overflow-y: auto;
     }
 
     body {
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 90px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
-    /* Header */
+    /* Header (tetap menempel di atas saat layar di-scroll) */
     .header {
       background: linear-gradient(135deg, var(--primary) 0%, #146c43 100%);
       color: white;
-      padding: 18px 20px;
+      padding: 16px 20px;
       border-bottom: 4px solid var(--gold);
       box-shadow: 0 4px 12px rgba(15, 81, 50, 0.18);
       position: sticky;
@@ -55,10 +57,8 @@
       max-width: 1100px;
       margin: 0 auto;
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-start;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
     }
 
     .brand h1 {
@@ -73,21 +73,10 @@
       margin-top: 2px;
     }
 
-    .badge-status {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(212, 175, 55, 0.6);
-      color: #FEF08A;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
     /* Container */
     .container {
       max-width: 1100px;
-      margin: 20px auto;
+      margin: 18px auto 32px auto;
       padding: 0 16px;
     }
 
@@ -98,7 +87,7 @@
       padding: 18px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
       border: 1px solid var(--border);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .filters-grid {
@@ -140,7 +129,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 10px 18px;
+      padding: 11px 18px;
       border-radius: 10px;
       border: none;
       font-size: 0.92rem;
@@ -226,9 +215,6 @@
       text-align: center;
       border-bottom: 2px solid var(--border);
       color: #fff;
-      position: sticky;
-      top: 0;
-      z-index: 5;
     }
 
     th.col-no { background: var(--primary); width: 58px; }
@@ -280,49 +266,12 @@
       font-size: 0.95rem;
     }
 
-    /* Sticky Bottom Action Bar */
-    .sticky-footer {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-top: 2px solid var(--gold);
-      padding: 12px 16px;
-      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
-      z-index: 40;
+    /* Area Tombol Simpan Rekap di Dalam Layar */
+    .save-action-wrap {
+      margin-top: 14px;
     }
 
-    .sticky-footer-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .summary-pills {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-
-    .pill {
-      padding: 5px 10px;
-      border-radius: 999px;
-      color: #fff;
-    }
-    .pill-h { background: var(--h-color); }
-    .pill-a { background: var(--a-color); }
-    .pill-i { background: var(--i-color); }
-    .pill-s { background: var(--s-color); }
-
-    /* Loading Overlay */
+    /* Loading Spinner */
     .loader {
       display: inline-block;
       width: 16px;
@@ -338,90 +287,49 @@
     }
 
     /* =====================================================================
-       MODE KHUSUS HP (Satu Layar / Full Viewport Mobile App Layout)
+       MODE KHUSUS HP (Header tetap di atas, layar bisa di-scroll normal)
        ===================================================================== */
     @media (max-width: 768px) {
-      html, body {
-        height: 100dvh;
-        overflow: hidden;
-        padding-bottom: 0;
-      }
-
-      body {
-        display: flex;
-        flex-direction: column;
-      }
-
       .header {
-        flex-shrink: 0;
-        position: relative;
-        padding: 10px 12px;
+        padding: 12px 14px;
         border-bottom-width: 3px;
       }
 
-      .header-inner {
-        flex-wrap: nowrap;
-        gap: 8px;
-      }
-
-      .brand {
-        min-width: 0;
-      }
-
       .brand h1 {
-        font-size: 0.98rem;
+        font-size: 1.05rem;
         line-height: 1.2;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
       }
 
       .brand p {
-        font-size: 0.7rem;
-        margin-top: 1px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .badge-status {
-        font-size: 0.68rem;
-        padding: 4px 8px;
-        flex-shrink: 0;
+        font-size: 0.74rem;
+        margin-top: 2px;
       }
 
       .container {
-        flex: 1;
-        min-height: 0;
-        width: 100%;
-        margin: 0;
-        padding: 8px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        overflow: hidden;
+        margin: 10px auto 28px auto;
+        padding: 0 10px;
       }
 
       .card {
-        margin-bottom: 0;
-        padding: 10px;
-        border-radius: 10px;
+        padding: 12px;
+        border-radius: 12px;
+        margin-bottom: 12px;
       }
 
       /* Panel Filter Ringkas 2 Kolom */
       .filters-grid {
         grid-template-columns: 1fr 1fr;
-        gap: 8px;
+        gap: 10px;
       }
 
       .form-group label {
-        font-size: 0.68rem;
-        margin-bottom: 3px;
+        font-size: 0.72rem;
+        margin-bottom: 4px;
       }
 
       select {
-        padding: 7px 8px;
-        font-size: 0.82rem;
+        padding: 9px 10px;
+        font-size: 0.88rem;
         border-radius: 8px;
       }
 
@@ -430,55 +338,39 @@
       }
 
       #btnMuat {
-        padding: 8px 12px;
-        font-size: 0.84rem;
+        padding: 10px 14px;
+        font-size: 0.88rem;
         border-radius: 8px;
       }
 
       .alert {
-        margin-bottom: 0;
-        padding: 7px 10px;
-        font-size: 0.76rem;
+        margin-bottom: 12px;
+        padding: 9px 12px;
+        font-size: 0.82rem;
         border-radius: 8px;
-        flex-shrink: 0;
-      }
-
-      /* Kartu Tabel Mengisi Sisa Layar */
-      .table-card {
-        flex: 1;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        padding: 8px;
-        overflow: hidden;
       }
 
       .table-header-info {
-        margin-bottom: 6px;
+        margin-bottom: 8px;
         gap: 6px;
         flex-wrap: nowrap;
-        flex-shrink: 0;
       }
 
       .table-title {
-        font-size: 0.82rem;
+        font-size: 0.88rem;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
       #studentCount {
-        font-size: 0.72rem !important;
+        font-size: 0.76rem !important;
         white-space: nowrap;
         flex-shrink: 0;
       }
 
       .table-wrap {
-        flex: 1;
-        min-height: 0;
-        overflow-y: auto;
         overflow-x: hidden;
-        -webkit-overflow-scrolling: touch;
         border-radius: 8px;
       }
 
@@ -490,34 +382,34 @@
       }
 
       thead th {
-        padding: 7px 2px;
-        font-size: 0.7rem;
+        padding: 8px 2px;
+        font-size: 0.72rem;
       }
 
       th.col-no { width: 28px; }
       th.col-nama { width: auto; padding-left: 6px; }
-      th.col-h, th.col-a, th.col-i, th.col-s { width: 42px; }
+      th.col-h, th.col-a, th.col-i, th.col-s { width: 44px; }
 
       tbody td {
-        padding: 5px 2px;
+        padding: 6px 2px;
       }
 
       td.td-no {
-        font-size: 0.72rem;
+        font-size: 0.74rem;
       }
 
       td.td-nama {
-        font-size: 0.76rem;
-        line-height: 1.2;
+        font-size: 0.78rem;
+        line-height: 1.25;
         padding-left: 6px;
         padding-right: 4px;
         word-break: break-word;
       }
 
       .input-hais {
-        width: 36px;
-        padding: 5px 2px;
-        font-size: 0.78rem;
+        width: 38px;
+        padding: 6px 2px;
+        font-size: 0.82rem;
         border-radius: 6px;
         border-width: 1px;
       }
@@ -533,42 +425,18 @@
       }
 
       .empty-state {
-        padding: 24px 12px;
-        font-size: 0.82rem;
+        padding: 26px 12px;
+        font-size: 0.84rem;
       }
 
-      /* Footer Menempel Rapi di Bawah Satu Layar */
-      .sticky-footer {
-        position: relative;
-        flex-shrink: 0;
-        padding: 8px 10px;
-        border-top-width: 2px;
-      }
-
-      .sticky-footer-inner {
-        flex-direction: row;
-        flex-wrap: nowrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-
-      .summary-pills {
-        gap: 4px;
-        flex-wrap: nowrap;
-        font-size: 0.7rem;
-      }
-
-      .pill {
-        padding: 4px 6px;
+      .save-action-wrap {
+        margin-top: 12px;
       }
 
       #btnSimpan {
-        padding: 8px 12px;
-        font-size: 0.78rem;
-        border-radius: 8px;
-        white-space: nowrap;
-        flex-shrink: 0;
+        padding: 12px 16px;
+        font-size: 0.9rem;
+        border-radius: 10px;
       }
     }
   </style>
@@ -578,10 +446,9 @@
   <header class="header">
     <div class="header-inner">
       <div class="brand">
-        <h1>Rekap Bulanan Kehadiran Siswa</h1>
-        <p>Lembaga SMP & SMK Az-Zahro</p>
+        <h1>Rekap Kehadiran Siswa</h1>
+        <p>Lembaga Pendidikan Az-Zahro</p>
       </div>
-      <div class="badge-status" id="statusBadge">Memuat Kelas...</div>
     </div>
   </header>
 
@@ -590,7 +457,7 @@
     <section class="card">
       <div class="filters-grid">
         <div class="form-group">
-          <label for="selectKelas">1. Pilih Kelas (Sheet)</label>
+          <label for="selectKelas">1. Pilih Kelas</label>
           <select id="selectKelas">
             <option value="">-- Memuat daftar kelas --</option>
           </select>
@@ -653,17 +520,15 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Tombol Simpan Rekap di Dalam Layar -->
+      <div class="save-action-wrap">
+        <button id="btnSimpan" class="btn btn-gold" style="width: 100%;" onclick="simpanData()" disabled>
+          Simpan Rekap
+        </button>
+      </div>
     </section>
   </main>
-
-  <!-- Footer Simpan -->
-  <div class="sticky-footer">
-    <div class="sticky-footer-inner">
-      <button id="btnSimpan" class="btn btn-gold" style="width: 100%;" onclick="simpanData()" disabled>
-        Simpan Rekap
-      </button>
-    </div>
-  </div>
 
   <script>
     // =========================================================================
@@ -683,7 +548,6 @@
     const btnMuat = document.getElementById("btnMuat");
     const btnSimpan = document.getElementById("btnSimpan");
     const alertBox = document.getElementById("alertBox");
-    const statusBadge = document.getElementById("statusBadge");
 
     function showAlert(msg, type = "info") {
       alertBox.className = "alert show " + type;
@@ -750,12 +614,10 @@
             opt.textContent = name;
             selectKelas.appendChild(opt);
           });
-          statusBadge.textContent = "Terhubung (" + json.sheets.length + " Kelas)";
         } else {
           throw new Error(json.message || "Gagal memuat.");
         }
       } catch (err) {
-        statusBadge.textContent = "Koneksi Gagal";
         showAlert("Gagal terhubung: " + err.message, "error");
       }
     }
