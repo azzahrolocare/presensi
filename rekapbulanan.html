@@ -19,6 +19,8 @@
       --a-color: #DC2626;
       --i-color: #7C3AED;
       --s-color: #2563EB;
+      --rekap-cyan: #2A9D8F;
+      --rekap-yellow: #FACC15;
     }
 
     * {
@@ -57,8 +59,10 @@
       max-width: 1100px;
       margin: 0 auto;
       display: flex;
-      justify-content: flex-start;
+      justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .brand h1 {
@@ -73,11 +77,48 @@
       margin-top: 2px;
     }
 
+    /* Navigasi Menu Tab */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: #ECFDF5;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+
+    .nav-tab.active {
+      background: var(--gold);
+      color: #1F2937;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
     /* Container */
     .container {
       max-width: 1100px;
       margin: 18px auto 32px auto;
       padding: 0 16px;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
     }
 
     /* Controls Card */
@@ -208,21 +249,30 @@
       min-width: 580px;
     }
 
+    table.rekap-all-table {
+      min-width: 920px;
+    }
+
     thead th {
-      padding: 11px 10px;
-      font-size: 0.85rem;
+      padding: 10px 8px;
+      font-size: 0.82rem;
       font-weight: 700;
       text-align: center;
-      border-bottom: 2px solid var(--border);
+      border: 1px solid rgba(255,255,255,0.22);
       color: #fff;
     }
 
-    th.col-no { background: var(--primary); width: 58px; }
+    th.col-no { background: var(--primary); width: 52px; }
     th.col-nama { background: var(--primary); text-align: left; }
-    th.col-h { background: var(--h-color); width: 88px; }
-    th.col-a { background: var(--a-color); width: 88px; }
-    th.col-i { background: var(--i-color); width: 88px; }
-    th.col-s { background: var(--s-color); width: 88px; }
+    th.col-h { background: var(--h-color); width: 72px; }
+    th.col-a { background: var(--a-color); width: 72px; }
+    th.col-i { background: var(--i-color); width: 72px; }
+    th.col-s { background: var(--s-color); width: 72px; }
+
+    th.group-3 { background: #0E7490; color: #fff; }
+    th.group-6 { background: #CA8A04; color: #fff; }
+    th.group-9 { background: #0F766E; color: #fff; }
+    th.group-12 { background: #15803D; color: #fff; }
 
     tbody tr:nth-child(even) {
       background-color: #F9FAFB;
@@ -235,6 +285,7 @@
     tbody td {
       padding: 8px 10px;
       border-bottom: 1px solid var(--border);
+      border-right: 1px solid #F1F5F9;
       vertical-align: middle;
     }
 
@@ -248,6 +299,17 @@
       font-weight: 600;
       color: var(--text);
     }
+
+    td.td-val {
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .val-h { color: var(--h-color); }
+    .val-a { color: var(--a-color); }
+    .val-i { color: var(--i-color); }
+    .val-s { color: var(--s-color); }
 
     .input-hais {
       width: 68px;
@@ -295,6 +357,12 @@
         border-bottom-width: 3px;
       }
 
+      .header-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
       .brand h1 {
         font-size: 1.05rem;
         line-height: 1.2;
@@ -303,6 +371,17 @@
       .brand p {
         font-size: 0.74rem;
         margin-top: 2px;
+      }
+
+      .nav-tabs {
+        width: 100%;
+      }
+
+      .nav-tab {
+        flex: 1;
+        text-align: center;
+        padding: 7px 10px;
+        font-size: 0.8rem;
       }
 
       .container {
@@ -337,7 +416,7 @@
         grid-column: 1 / -1;
       }
 
-      #btnMuat {
+      .btn-muat-full {
         padding: 10px 14px;
         font-size: 0.88rem;
         border-radius: 8px;
@@ -357,48 +436,50 @@
       }
 
       .table-title {
-        font-size: 0.88rem;
+        font-size: 0.86rem;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
-      #studentCount {
-        font-size: 0.76rem !important;
+      .student-count-badge {
+        font-size: 0.74rem !important;
         white-space: nowrap;
         flex-shrink: 0;
       }
 
       .table-wrap {
-        overflow-x: hidden;
         border-radius: 8px;
       }
 
-      /* Tabel Muat 100% Lebar Layar HP Tanpa Scroll Samping */
-      table {
+      /* Tabel Input & Rekap 1 Periode Muat 100% Lebar HP */
+      table.fit-mobile {
         min-width: 0;
         width: 100%;
         table-layout: fixed;
       }
 
-      thead th {
+      table.fit-mobile thead th {
         padding: 8px 2px;
         font-size: 0.72rem;
       }
 
-      th.col-no { width: 28px; }
-      th.col-nama { width: auto; padding-left: 6px; }
-      th.col-h, th.col-a, th.col-i, th.col-s { width: 44px; }
+      table.fit-mobile th.col-no { width: 28px; }
+      table.fit-mobile th.col-nama { width: auto; padding-left: 6px; }
+      table.fit-mobile th.col-h,
+      table.fit-mobile th.col-a,
+      table.fit-mobile th.col-i,
+      table.fit-mobile th.col-s { width: 44px; }
 
-      tbody td {
+      table.fit-mobile tbody td {
         padding: 6px 2px;
       }
 
-      td.td-no {
+      table.fit-mobile td.td-no {
         font-size: 0.74rem;
       }
 
-      td.td-nama {
+      table.fit-mobile td.td-nama {
         font-size: 0.78rem;
         line-height: 1.25;
         padding-left: 6px;
@@ -414,7 +495,6 @@
         border-width: 1px;
       }
 
-      /* Sembunyikan panah up/down pada input number di HP agar lebih rapi */
       .input-hais::-webkit-outer-spin-button,
       .input-hais::-webkit-inner-spin-button {
         -webkit-appearance: none;
@@ -447,87 +527,156 @@
     <div class="header-inner">
       <div class="brand">
         <h1>Rekap Bulanan Presensi Siswa</h1>
-        <p>Lembaga Pendidikan SMP & SMK Az-Zahro</p>
+        <p>Lembaga Pendidikan SMP &amp; SMK Az-Zahro</p>
       </div>
+      <nav class="nav-tabs">
+        <button type="button" class="nav-tab active" id="tabBtnInput" onclick="switchTab('input')">Input Bulanan</button>
+        <button type="button" class="nav-tab" id="tabBtnRekap" onclick="switchTab('rekap')">Hasil Rekap</button>
+      </nav>
     </div>
   </header>
 
   <main class="container">
-    <!-- Panel Filter -->
-    <section class="card">
-      <div class="filters-grid">
-        <div class="form-group">
-          <label for="selectKelas">1. Pilih Kelas</label>
-          <select id="selectKelas">
-            <option value="">-- Memuat daftar kelas --</option>
-          </select>
+    <!-- ==================== HALAMAN 1: INPUT BULANAN ==================== -->
+    <div id="paneInput" class="tab-pane active">
+      <!-- Panel Filter -->
+      <section class="card">
+        <div class="filters-grid">
+          <div class="form-group">
+            <label for="selectKelas">1. Pilih Kelas</label>
+            <select id="selectKelas">
+              <option value="">-- Memuat daftar kelas --</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="selectBulan">2. Pilih Bulan</label>
+            <select id="selectBulan">
+              <option value="">-- Pilih Bulan --</option>
+              <option value="JULI">JULI</option>
+              <option value="AGUSTUS">AGUSTUS</option>
+              <option value="SEPTEMBER">SEPTEMBER</option>
+              <option value="OKTOBER">OKTOBER</option>
+              <option value="NOVEMBER">NOVEMBER</option>
+              <option value="DESEMBER">DESEMBER</option>
+              <option value="JANUARI">JANUARI</option>
+              <option value="FEBRUARI">FEBRUARI</option>
+              <option value="MARET">MARET</option>
+              <option value="APRIL">APRIL</option>
+              <option value="MEI">MEI</option>
+              <option value="JUNI">JUNI</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <button id="btnMuat" class="btn btn-primary btn-muat-full" style="width: 100%;" onclick="muatData()">
+              Tampilkan Data Siswa
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div id="alertBox" class="alert"></div>
+
+      <!-- Tabel Data Siswa -->
+      <section class="card table-card">
+        <div class="table-header-info">
+          <div class="table-title" id="tableTitle">Silakan pilih Kelas dan Bulan terlebih dahulu</div>
+          <div class="student-count-badge" style="font-size: 0.85rem; color: var(--muted);" id="studentCount">0 Siswa</div>
         </div>
 
-        <div class="form-group">
-          <label for="selectBulan">2. Pilih Bulan</label>
-          <select id="selectBulan">
-            <option value="">-- Pilih Bulan --</option>
-            <option value="JULI">JULI</option>
-            <option value="AGUSTUS">AGUSTUS</option>
-            <option value="SEPTEMBER">SEPTEMBER</option>
-            <option value="OKTOBER">OKTOBER</option>
-            <option value="NOVEMBER">NOVEMBER</option>
-            <option value="DESEMBER">DESEMBER</option>
-            <option value="JANUARI">JANUARI</option>
-            <option value="FEBRUARI">FEBRUARI</option>
-            <option value="MARET">MARET</option>
-            <option value="APRIL">APRIL</option>
-            <option value="MEI">MEI</option>
-            <option value="JUNI">JUNI</option>
-          </select>
+        <div class="table-wrap">
+          <table class="fit-mobile">
+            <thead>
+              <tr>
+                <th class="col-no">NO</th>
+                <th class="col-nama">NAMA SISWA</th>
+                <th class="col-h">H</th>
+                <th class="col-a">A</th>
+                <th class="col-i">I</th>
+                <th class="col-s">S</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr>
+                <td colspan="6" class="empty-state">
+                  Pilih <strong>Kelas</strong> dan <strong>Bulan</strong> di atas, lalu klik <strong>Tampilkan Data Siswa</strong>.
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
-        <div class="form-group">
-          <button id="btnMuat" class="btn btn-primary" style="width: 100%;" onclick="muatData()">
-            Tampilkan Data Siswa
+        <!-- Tombol Simpan Rekap di Dalam Layar -->
+        <div class="save-action-wrap">
+          <button id="btnSimpan" class="btn btn-gold" style="width: 100%;" onclick="simpanData()" disabled>
+            Simpan Rekap
           </button>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <div id="alertBox" class="alert"></div>
+    <!-- ==================== HALAMAN 2: HASIL REKAP 3/6/9/12 BULAN ==================== -->
+    <div id="paneRekap" class="tab-pane">
+      <section class="card">
+        <div class="filters-grid">
+          <div class="form-group">
+            <label for="rekapSelectKelas">1. Pilih Kelas</label>
+            <select id="rekapSelectKelas">
+              <option value="">-- Memuat daftar kelas --</option>
+            </select>
+          </div>
 
-    <!-- Tabel Data Siswa -->
-    <section class="card table-card">
-      <div class="table-header-info">
-        <div class="table-title" id="tableTitle">Silakan pilih Kelas dan Bulan terlebih dahulu</div>
-        <div style="font-size: 0.85rem; color: var(--muted);" id="studentCount">0 Siswa</div>
-      </div>
+          <div class="form-group">
+            <label for="rekapSelectPeriode">2. Pilih Periode Rekap</label>
+            <select id="rekapSelectPeriode">
+              <option value="3">REKAP 3 BULAN (½ Semester 1)</option>
+              <option value="6">REKAP 6 BULAN (Semester 1)</option>
+              <option value="9">REKAP 9 BULAN (½ Semester 2)</option>
+              <option value="12">REKAP 12 BULAN (Semester 2)</option>
+              <option value="ALL">SEMUA REKAP (3, 6, 9, 12 Bulan)</option>
+            </select>
+          </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th class="col-no">NO</th>
-              <th class="col-nama">NAMA SISWA</th>
-              <th class="col-h">H</th>
-              <th class="col-a">A</th>
-              <th class="col-i">I</th>
-              <th class="col-s">S</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody">
-            <tr>
-              <td colspan="6" class="empty-state">
-                Pilih <strong>Kelas</strong> dan <strong>Bulan</strong> di atas, lalu klik <strong>Tampilkan Data Siswa</strong>.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+          <div class="form-group">
+            <button id="btnMuatRekap" class="btn btn-primary btn-muat-full" style="width: 100%;" onclick="muatRekap()">
+              Tampilkan Hasil Rekap
+            </button>
+          </div>
+        </div>
+      </section>
 
-      <!-- Tombol Simpan Rekap di Dalam Layar -->
-      <div class="save-action-wrap">
-        <button id="btnSimpan" class="btn btn-gold" style="width: 100%;" onclick="simpanData()" disabled>
-          Simpan Rekap
-        </button>
-      </div>
-    </section>
+      <div id="alertBoxRekap" class="alert"></div>
+
+      <section class="card table-card">
+        <div class="table-header-info">
+          <div class="table-title" id="rekapTableTitle">Silakan pilih Kelas dan Periode Rekap</div>
+          <div class="student-count-badge" style="font-size: 0.85rem; color: var(--muted);" id="rekapStudentCount">0 Siswa</div>
+        </div>
+
+        <div class="table-wrap" id="rekapTableWrap">
+          <table class="fit-mobile" id="rekapTable">
+            <thead id="rekapTableHead">
+              <tr>
+                <th class="col-no">NO</th>
+                <th class="col-nama">NAMA SISWA</th>
+                <th class="col-h">H</th>
+                <th class="col-a">A</th>
+                <th class="col-i">I</th>
+                <th class="col-s">S</th>
+              </tr>
+            </thead>
+            <tbody id="rekapTableBody">
+              <tr>
+                <td colspan="6" class="empty-state">
+                  Pilih <strong>Kelas</strong> dan <strong>Periode Rekap</strong> di atas, lalu klik <strong>Tampilkan Hasil Rekap</strong>.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script>
@@ -549,13 +698,37 @@
     const btnSimpan = document.getElementById("btnSimpan");
     const alertBox = document.getElementById("alertBox");
 
-    function showAlert(msg, type = "info") {
-      alertBox.className = "alert show " + type;
-      alertBox.textContent = msg;
+    const rekapSelectKelas = document.getElementById("rekapSelectKelas");
+    const rekapSelectPeriode = document.getElementById("rekapSelectPeriode");
+    const btnMuatRekap = document.getElementById("btnMuatRekap");
+    const alertBoxRekap = document.getElementById("alertBoxRekap");
+    const rekapTable = document.getElementById("rekapTable");
+    const rekapTableHead = document.getElementById("rekapTableHead");
+    const rekapTableBody = document.getElementById("rekapTableBody");
+    const rekapTableTitle = document.getElementById("rekapTableTitle");
+    const rekapStudentCount = document.getElementById("rekapStudentCount");
+
+    function switchTab(tab) {
+      const isInput = tab === "input";
+      document.getElementById("tabBtnInput").classList.toggle("active", isInput);
+      document.getElementById("tabBtnRekap").classList.toggle("active", !isInput);
+      document.getElementById("paneInput").classList.toggle("active", isInput);
+      document.getElementById("paneRekap").classList.toggle("active", !isInput);
+
+      // Sinkronkan pilihan kelas jika user pindah ke tab Rekap
+      if (!isInput && selectKelas.value && !rekapSelectKelas.value) {
+        rekapSelectKelas.value = selectKelas.value;
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function hideAlert() {
-      alertBox.className = "alert";
+    function showAlert(msg, type = "info", box = alertBox) {
+      box.className = "alert show " + type;
+      box.textContent = msg;
+    }
+
+    function hideAlert(box = alertBox) {
+      box.className = "alert";
     }
 
     // Helper JSONP fallback jika fetch diblokir CORS
@@ -608,35 +781,42 @@
         const json = await gasGet(GAS_URL + "?action=getSheets");
         if (json.status === "success" && Array.isArray(json.sheets)) {
           selectKelas.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+          rekapSelectKelas.innerHTML = '<option value="">-- Pilih Kelas --</option>';
           json.sheets.forEach(name => {
-            const opt = document.createElement("option");
-            opt.value = name;
-            opt.textContent = name;
-            selectKelas.appendChild(opt);
+            const opt1 = document.createElement("option");
+            opt1.value = name;
+            opt1.textContent = name;
+            selectKelas.appendChild(opt1);
+
+            const opt2 = document.createElement("option");
+            opt2.value = name;
+            opt2.textContent = name;
+            rekapSelectKelas.appendChild(opt2);
           });
         } else {
           throw new Error(json.message || "Gagal memuat.");
         }
       } catch (err) {
-        showAlert("Gagal terhubung: " + err.message, "error");
+        showAlert("Gagal terhubung: " + err.message, "error", alertBox);
+        showAlert("Gagal terhubung: " + err.message, "error", alertBoxRekap);
       }
     }
 
-    // Muat data siswa & nilai H,A,I,S
+    // ==================== FUNGSI INPUT BULANAN ====================
     async function muatData() {
       const kelas = selectKelas.value;
       const bulan = selectBulan.value;
 
       if (!kelas || !bulan) {
-        showAlert("Harap pilih Kelas dan Bulan terlebih dahulu.", "error");
+        showAlert("Harap pilih Kelas dan Bulan terlebih dahulu.", "error", alertBox);
         return;
       }
 
-      hideAlert();
+      hideAlert(alertBox);
       btnMuat.disabled = true;
       btnMuat.innerHTML = '<span class="loader"></span> Memuat...';
       btnSimpan.disabled = true;
-      tableBody.innerHTML = '<tr><td colspan="6" class="empty-state">Mengambil data <strong>' + kelas + '</strong>...</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="6" class="empty-state">Mengambil data <strong>' + escapeHtml(kelas) + '</strong>...</td></tr>';
 
       try {
         const url = GAS_URL + "?action=getData&kelas=" + encodeURIComponent(kelas) + "&bulan=" + encodeURIComponent(bulan);
@@ -656,7 +836,7 @@
         btnSimpan.disabled = currentData.length === 0;
         hitungTotal();
       } catch (err) {
-        showAlert("Error: " + err.message, "error");
+        showAlert("Error: " + err.message, "error", alertBox);
         tableBody.innerHTML = '<tr><td colspan="6" class="empty-state">Gagal memuat data.</td></tr>';
       } finally {
         btnMuat.disabled = false;
@@ -707,11 +887,10 @@
       if (elS) elS.textContent = s;
     }
 
-    // Simpan ke Google Sheets
     async function simpanData() {
       if (!activeKelas || !activeBulan || !currentData.length) return;
 
-      hideAlert();
+      hideAlert(alertBox);
       btnSimpan.disabled = true;
       btnSimpan.innerHTML = '<span class="loader"></span> Menyimpan...';
 
@@ -737,15 +916,123 @@
         });
         const json = await res.json();
         if (json.status === "success") {
-          showAlert(json.message || "Data berhasil disimpan!", "success");
+          showAlert(json.message || "Data berhasil disimpan!", "success", alertBox);
         } else {
           throw new Error(json.message || "Gagal menyimpan data.");
         }
       } catch (err) {
-        showAlert("Gagal menyimpan: " + err.message, "error");
+        showAlert("Gagal menyimpan: " + err.message, "error", alertBox);
       } finally {
         btnSimpan.disabled = false;
         btnSimpan.textContent = "Simpan Rekap";
+      }
+    }
+
+    // ==================== FUNGSI HASIL REKAP 3/6/9/12 BULAN ====================
+    async function muatRekap() {
+      const kelas = rekapSelectKelas.value;
+      const periode = rekapSelectPeriode.value;
+
+      if (!kelas) {
+        showAlert("Harap pilih Kelas terlebih dahulu.", "error", alertBoxRekap);
+        return;
+      }
+
+      hideAlert(alertBoxRekap);
+      btnMuatRekap.disabled = true;
+      btnMuatRekap.innerHTML = '<span class="loader"></span> Memuat...';
+      const colSpan = periode === "ALL" ? 18 : 6;
+      rekapTableBody.innerHTML = '<tr><td colspan="' + colSpan + '" class="empty-state">Mengambil hasil rekap <strong>' + escapeHtml(kelas) + '</strong>...</td></tr>';
+
+      try {
+        const url = GAS_URL + "?action=getRekap&kelas=" + encodeURIComponent(kelas) + "&periode=" + encodeURIComponent(periode);
+        const json = await gasGet(url);
+
+        if (json.status !== "success") {
+          throw new Error(json.message || "Gagal memuat hasil rekap. Pastikan Code.gs sudah diperbarui & di-deploy ulang.");
+        }
+
+        const data = json.data || [];
+        renderRekapTable(data, periode);
+
+        if (periode === "ALL") {
+          rekapTableTitle.textContent = kelas + " — Semua Rekap (3, 6, 9, 12 Bln)";
+        } else {
+          rekapTableTitle.textContent = kelas + " — " + (json.label || ("REKAP " + periode + " BULAN"));
+        }
+        rekapStudentCount.textContent = data.length + " Siswa";
+      } catch (err) {
+        showAlert("Error: " + err.message, "error", alertBoxRekap);
+        rekapTableBody.innerHTML = '<tr><td colspan="' + colSpan + '" class="empty-state">Gagal memuat hasil rekap.</td></tr>';
+      } finally {
+        btnMuatRekap.disabled = false;
+        btnMuatRekap.textContent = "Tampilkan Hasil Rekap";
+      }
+    }
+
+    function renderRekapTable(data, periode) {
+      if (periode === "ALL") {
+        rekapTable.className = "rekap-all-table";
+        rekapTableHead.innerHTML = `
+          <tr>
+            <th rowspan="2" class="col-no">NO</th>
+            <th rowspan="2" class="col-nama" style="min-width:190px;">NAMA SISWA</th>
+            <th colspan="4" class="group-3">REKAP 3 BULAN<br><small style="font-weight:500;">½ Semester 1</small></th>
+            <th colspan="4" class="group-6">REKAP 6 BULAN<br><small style="font-weight:500;">Semester 1</small></th>
+            <th colspan="4" class="group-9">REKAP 9 BULAN<br><small style="font-weight:500;">½ Semester 2</small></th>
+            <th colspan="4" class="group-12">REKAP 12 BULAN<br><small style="font-weight:500;">Semester 2</small></th>
+          </tr>
+          <tr>
+            <th class="col-h">H</th><th class="col-a">A</th><th class="col-i">I</th><th class="col-s">S</th>
+            <th class="col-h">H</th><th class="col-a">A</th><th class="col-i">I</th><th class="col-s">S</th>
+            <th class="col-h">H</th><th class="col-a">A</th><th class="col-i">I</th><th class="col-s">S</th>
+            <th class="col-h">H</th><th class="col-a">A</th><th class="col-i">I</th><th class="col-s">S</th>
+          </tr>
+        `;
+
+        if (!data.length) {
+          rekapTableBody.innerHTML = '<tr><td colspan="18" class="empty-state">Tidak ada nama siswa yang ditemukan.</td></tr>';
+          return;
+        }
+
+        rekapTableBody.innerHTML = data.map((s, idx) => `
+          <tr>
+            <td class="td-no">${s.no !== "" ? s.no : idx + 1}</td>
+            <td class="td-nama">${escapeHtml(s.nama)}</td>
+            <td class="td-val val-h">${s.r3.h}</td><td class="td-val val-a">${s.r3.a}</td><td class="td-val val-i">${s.r3.i}</td><td class="td-val val-s">${s.r3.s}</td>
+            <td class="td-val val-h">${s.r6.h}</td><td class="td-val val-a">${s.r6.a}</td><td class="td-val val-i">${s.r6.i}</td><td class="td-val val-s">${s.r6.s}</td>
+            <td class="td-val val-h">${s.r9.h}</td><td class="td-val val-a">${s.r9.a}</td><td class="td-val val-i">${s.r9.i}</td><td class="td-val val-s">${s.r9.s}</td>
+            <td class="td-val val-h">${s.r12.h}</td><td class="td-val val-a">${s.r12.a}</td><td class="td-val val-i">${s.r12.i}</td><td class="td-val val-s">${s.r12.s}</td>
+          </tr>
+        `).join("");
+      } else {
+        rekapTable.className = "fit-mobile";
+        rekapTableHead.innerHTML = `
+          <tr>
+            <th class="col-no">NO</th>
+            <th class="col-nama">NAMA SISWA</th>
+            <th class="col-h">H</th>
+            <th class="col-a">A</th>
+            <th class="col-i">I</th>
+            <th class="col-s">S</th>
+          </tr>
+        `;
+
+        if (!data.length) {
+          rekapTableBody.innerHTML = '<tr><td colspan="6" class="empty-state">Tidak ada nama siswa yang ditemukan.</td></tr>';
+          return;
+        }
+
+        rekapTableBody.innerHTML = data.map((s, idx) => `
+          <tr>
+            <td class="td-no">${s.no !== "" ? s.no : idx + 1}</td>
+            <td class="td-nama">${escapeHtml(s.nama)}</td>
+            <td class="td-val val-h">${s.h}</td>
+            <td class="td-val val-a">${s.a}</td>
+            <td class="td-val val-i">${s.i}</td>
+            <td class="td-val val-s">${s.s}</td>
+          </tr>
+        `).join("");
       }
     }
 
@@ -763,6 +1050,12 @@
     });
     selectBulan.addEventListener("change", () => {
       if (selectKelas.value && selectBulan.value) muatData();
+    });
+    rekapSelectKelas.addEventListener("change", () => {
+      if (rekapSelectKelas.value) muatRekap();
+    });
+    rekapSelectPeriode.addEventListener("change", () => {
+      if (rekapSelectKelas.value) muatRekap();
     });
 
     window.addEventListener("DOMContentLoaded", initApp);
